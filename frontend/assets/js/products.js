@@ -49,7 +49,8 @@ function renderProducts(products, containerId = 'product_container') {
     // Media & Image
     const imgEl = clone.querySelector('.productImage');
     if (imgEl) {
-      imgEl.src = product.imageUrl || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=900&auto=format&fit=crop';
+      const rawUrl = product.imageUrl || (product.images && product.images[0]) || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=900&auto=format&fit=crop';
+      imgEl.src = typeof resolveMediaUrl === 'function' ? resolveMediaUrl(rawUrl) : rawUrl;
       imgEl.alt = product.name;
     }
 
@@ -61,6 +62,12 @@ function renderProducts(products, containerId = 'product_container') {
     const badgeRow = clone.querySelector('.card-badge-row');
     if (badgeRow) {
       badgeRow.innerHTML = '';
+      if (product.isFeatured) {
+        const featuredBadge = document.createElement('span');
+        featuredBadge.className = 'pill-badge badge-trending';
+        featuredBadge.textContent = 'Featured';
+        badgeRow.appendChild(featuredBadge);
+      }
       if (product.stock > 0 && product.stock <= 5) {
         const badge = document.createElement('span');
         badge.className = 'pill-badge badge-sale';
@@ -99,6 +106,9 @@ function renderProducts(products, containerId = 'product_container') {
     // Pricing
     const priceEl = clone.querySelector('.productPrice');
     if (priceEl) priceEl.textContent = '₹' + Number(product.price).toLocaleString('en-IN');
+
+    const detailLink = clone.querySelector('.productDetailLink');
+    if (detailLink) detailLink.href = `product-detail.html?id=${encodeURIComponent(product._id)}`;
 
     const actualPriceEl = clone.querySelector('.productActualPrice');
     if (actualPriceEl) {
@@ -215,41 +225,83 @@ async function loadProducts(params = {}) {
   }
 }
 
-// ---- LOAD CATEGORIES ----
+// ---- LOAD CATEGORIES (Dynamic from Admin Dashboard) ----
 async function loadCategories() {
   const container = document.getElementById('categoriesContainer');
   if (!container) return;
 
-  const res = await api.get('/products/categories');
+  const res = await api.get('/content/categories?type=collection,product');
   if (!res.ok) return;
 
-  const categoryImages = {
-    'Lehengas':    'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=800&auto=format&fit=crop',
-    'Sarees':      'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?q=80&w=800&auto=format&fit=crop',
-    'Suits':       'https://images.unsplash.com/photo-1594552072238-b8a33785b261?q=80&w=800&auto=format&fit=crop',
-    'Kurtis':      'https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?q=80&w=800&auto=format&fit=crop',
-    'Accessories': 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=800&auto=format&fit=crop',
-  };
-
-  const categories = (res.data.categories || []).filter(c => c !== 'All');
-
+  const categories = (res.data.categories || []).filter(c => !c.parentCategory);
   container.innerHTML = '';
+
+  if (categories.length === 0) {
+    container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--color-text-secondary)">No collections published yet.</p>';
+    return;
+  }
+
+  const fallbackImg = 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=800&auto=format&fit=crop';
   categories.forEach(cat => {
     const div = document.createElement('div');
     div.className = 'Lehengas-set';
-    div.innerHTML = `
-      <div class="extra-img">
-        <img src="${categoryImages[cat] || categoryImages['Lehengas']}" alt="${cat}" loading="lazy">
-      </div>
-      <div class="extra-text">
-        <p>Prachi Edit</p>
-        <h2>${cat}</h2>
-      </div>`;
+    const rawImg = cat.thumbnailUrl || cat.imageUrl || cat.bannerUrl || fallbackImg;
+    const imgUrl = typeof resolveMediaUrl === 'function' ? resolveMediaUrl(rawImg) : rawImg;
+
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'extra-img';
+    const img = document.createElement('img');
+    img.src = imgUrl;
+    img.alt = cat.name;
+    img.loading = 'lazy';
+    imgWrap.appendChild(img);
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'extra-text';
+    const p = document.createElement('p');
+    p.textContent = cat.isFeatured ? 'Featured Collection' : 'Prachi Edit';
+    const h2 = document.createElement('h2');
+    h2.textContent = cat.name;
+    textWrap.append(p, h2);
+
+    div.append(imgWrap, textWrap);
     div.addEventListener('click', () => {
-      window.location.href = `product.html?category=${encodeURIComponent(cat)}`;
+      if (cat.customUrl) {
+        window.location.href = cat.customUrl;
+      } else {
+        const key = cat.matchKey || cat.name || cat.slug;
+        window.location.href = `product.html?collection=${encodeURIComponent(cat.slug || key)}`;
+      }
     });
     container.appendChild(div);
   });
+}
+
+// ---- POPULATE PRODUCT CATEGORY FILTER DROPDOWN ----
+async function populateCategoryFilter(selectedValue) {
+  const select = document.getElementById('categoryFilter');
+  if (!select) return;
+
+  const res = await api.get('/content/categories?type=collection,product');
+  if (!res.ok) return;
+
+  const categories = res.data.categories || [];
+  select.innerHTML = '<option value="">All Categories</option>';
+  categories.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat.matchKey || cat.name;
+    opt.textContent = cat.parentCategory ? `${cat.parentCategory.name} — ${cat.name}` : cat.name;
+    select.appendChild(opt);
+  });
+
+  if (selectedValue) {
+    const lower = selectedValue.toLowerCase();
+    const matched = Array.from(select.options).find(o => {
+      const cat = categories.find(c => (c.matchKey || c.name) === o.value);
+      return o.value.toLowerCase() === lower || (cat && [cat.name, cat.slug, cat.matchKey].filter(Boolean).some(v => v.toLowerCase() === lower));
+    });
+    if (matched) select.value = matched.value;
+  }
 }
 
 // ---- HEADER SEARCH & INTERACTION ----
@@ -285,20 +337,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (document.getElementById('product_container') && document.getElementById('productTemplate')) {
-    // Check URL params (e.g. ?category=... or ?search=...)
     const params = new URLSearchParams(window.location.search);
-    const category = params.get('category');
+    const category = params.get('category') || params.get('collection');
     const search   = params.get('search');
     const query = {};
     if (category) query.category = category;
     if (search)   query.search   = search;
 
-    // Sync input values on product.html if present
-    const categoryFilter = document.getElementById('categoryFilter');
-    const searchInput    = document.getElementById('searchInput');
-    if (category && categoryFilter) categoryFilter.value = category;
-    if (search && searchInput)       searchInput.value = search;
+    const searchInput = document.getElementById('searchInput');
+    if (search && searchInput) searchInput.value = search;
 
+    populateCategoryFilter(category);
     loadProducts(query);
   }
 });

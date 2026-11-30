@@ -11,7 +11,15 @@ const isLocal = window.location.hostname === 'localhost'
 
 const API_BASE = isLocal
   ? `http://${window.location.hostname}:5000/api`
-  : 'https://ecom-websites-backend.onrender.com/';
+  : 'https://ecom-websites-backend.onrender.com/api';
+
+function resolveMediaUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('/uploads/')) {
+    return `${API_BASE.replace(/\/api\/?$/, '')}${url}`;
+  }
+  return url;
+}
 
 // ---- Auth helpers ----
 function getToken() {
@@ -70,6 +78,7 @@ const api = {
   get:    (url)       => apiRequest(url),
   post:   (url, body) => apiRequest(url, { method: 'POST',   body: JSON.stringify(body) }),
   put:    (url, body) => apiRequest(url, { method: 'PUT',    body: JSON.stringify(body) }),
+  patch:  (url, body) => apiRequest(url, { method: 'PATCH',  body: JSON.stringify(body) }),
   delete: (url)       => apiRequest(url, { method: 'DELETE' })
 };
 
@@ -83,6 +92,7 @@ function updateNavbar() {
         <span style="font-weight:600;color:var(--color-gold);display:inline-flex;align-items:center;gap:5px;">
           <i class="fa-regular fa-circle-user"></i> ${user.name.split(' ')[0]}
         </span>
+        ${user.role === 'super_admin' ? '<span style="opacity:0.35">|</span><a href="admin.html"><i class="fa-solid fa-screwdriver-wrench"></i> Admin</a>' : ''}
         <span style="opacity:0.35">|</span>
         <a href="orders.html"><i class="fa-regular fa-clock"></i> My Orders</a>
         <span style="opacity:0.35">|</span>

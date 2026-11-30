@@ -49,7 +49,13 @@ router.post('/add', async (req, res) => {
     const { productId, quantity = 1 } = req.body;
 
     // Verify product exists and is in stock
-    const product = await Product.findById(productId);
+    const product = await Product.findOne({
+      _id: productId,
+      $and: [
+        { $or: [{ type: 'product' }, { type: { $exists: false } }] },
+        { $or: [{ status: 'published', isAvailable: true }, { status: { $exists: false }, isAvailable: true }] }
+      ]
+    });
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }

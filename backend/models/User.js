@@ -1,6 +1,6 @@
 // models/User.js
-// This defines how a "User" looks in our MongoDB database
 const mongoose = require('mongoose');
+const { ALL_PERMISSIONS, getEffectivePermissions } = require('../utils/permissions');
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -12,8 +12,8 @@ const userSchema = new mongoose.Schema({
   email: {
     type: String,
     required: [true, 'Email is required'],
-    unique: true,           // no two users with same email
-    lowercase: true,        // always store as lowercase
+    unique: true,
+    lowercase: true,
     trim: true,
     match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email']
   },
@@ -27,15 +27,33 @@ const userSchema = new mongoose.Schema({
     default: ''
   },
   address: {
-    street: { type: String, default: '' },
-    city:   { type: String, default: '' },
-    state:  { type: String, default: '' },
-    pincode:{ type: String, default: '' }
+    street:  { type: String, default: '' },
+    city:    { type: String, default: '' },
+    state:   { type: String, default: '' },
+    pincode: { type: String, default: '' }
   },
   role: {
     type: String,
-    enum: ['user', 'admin'],
+    enum: ['super_admin', 'admin', 'content_manager', 'viewer', 'user', 'editor'],
     default: 'user'
+  },
+  permissions: {
+    type: [String],
+    enum: ALL_PERMISSIONS,
+    default: []
+  },
+  isActive: {
+    type: Boolean,
+    default: true
+  },
+  lastLogin: {
+    type: Date,
+    default: null
+  },
+  invitedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
   },
   createdAt: {
     type: Date,
@@ -43,10 +61,11 @@ const userSchema = new mongoose.Schema({
   }
 });
 
-// Never return password in API responses
+// Never return password in API responses; attach computed effectivePermissions
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
+  obj.effectivePermissions = getEffectivePermissions(this);
   return obj;
 };
 

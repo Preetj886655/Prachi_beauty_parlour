@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details — Prachi Haute Couture</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/product-detail.css">
+</head>
+<body>
+  <header class="header-part">
+    <section class="top_text"><div class="head_container container">
+      <div class="head_text"><p>Prachi Haute Couture</p></div>
+      <div class="sign_in_up"><a href="login.html">Sign In</a><span>|</span><a href="signup.html">Create Account</a></div>
+    </div></section>
+    <div class="header-main-row container">
+      <div class="navbar-brand"><a href="index.html">
+        <div class="brand-text-wrap"><span class="brand-name">PRACHI</span><span class="brand-sub">Haute Couture</span></div>
+      </a></div>
+      <div class="header-actions">
+        <a href="orders.html" class="header-utility-link"><i class="fa-regular fa-clock"></i> <span>Orders</span></a>
+        <a href="addTocard.html" class="header-cart-btn" id="cartvalue"><i class="fa-solid fa-bag-shopping"></i><span>Bag</span><span class="cart-count-pill" id="cartCountNum">0</span></a>
+      </div>
+    </div>
+    <nav class="category-nav-strip"><div class="container"><ul class="category-nav-list"></ul></div></nav>
+  </header>
+
+  <main class="product-detail-page container">
+    <a class="detail-back-link" href="product.html"><i class="fa-solid fa-arrow-left"></i> Back to collections</a>
+    <p id="detailStatus" class="detail-status" role="status">Loading product…</p>
+    <article id="productDetail" class="product-detail" hidden>
+      <section class="detail-gallery">
+        <img id="detailMainImage" class="detail-main-image" alt="">
+        <div id="detailThumbnails" class="detail-thumbnails"></div>
+      </section>
+      <section class="detail-copy">
+        <p id="detailCategory" class="detail-category"></p>
+        <h1 id="detailName"></h1>
+        <p id="detailRating" class="detail-rating"></p>
+        <div class="detail-prices"><strong id="detailPrice"></strong><del id="detailOriginalPrice" hidden></del></div>
+        <p id="detailDescription" class="detail-description"></p>
+        <p id="detailStock" class="detail-stock"></p>
+        <div id="detailSizes" class="detail-options"></div>
+        <div id="detailColors" class="detail-options"></div>
+        <div id="detailFeatures" class="detail-features"></div>
+        <div id="detailSpecifications" class="detail-specifications"></div>
+        <button id="detailAddToBag" class="btn-add-cart" type="button">Add to Cart</button>
+      </section>
+    </article>
+  </main>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/site-content.js"></script>
+  <script src="assets/js/product-detail.js"></script>
+</body>
+</html>

@@ -62,11 +62,7 @@
       <ul class="category-nav-list">
         <li><a href="index.html" class="cat-nav-link active">Home</a></li>
         <li><a href="product.html" class="cat-nav-link">All Collections</a></li>
-        <li><a href="product.html?category=Lehengas" class="cat-nav-link">Bridal Lehengas</a></li>
-        <li><a href="product.html?category=Sarees" class="cat-nav-link">Banarasi Sarees</a></li>
-        <li><a href="product.html?category=Suits" class="cat-nav-link">Anarkali Suits</a></li>
-        <li><a href="product.html?category=Kurtis" class="cat-nav-link">Festive Kurtis</a></li>
-        <li><a href="product.html?category=Accessories" class="cat-nav-link">Kundan Jewels</a></li>
+        <li><a href="services.html" class="cat-nav-link">Services</a></li>
         <li><a href="contact.html" class="cat-nav-link">Atelier & Contact</a></li>
       </ul>
     </div>
@@ -79,20 +75,35 @@
     <div class="container">
       <div class="hero-banner-wrapper">
         <div class="image-rotator">
-          <!-- Slide 1: Grand Bridal Heritage -->
-          <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=1600&auto=format&fit=crop"
-               alt="Bridal Couture" class="img img-1" style="opacity:1">
-          <!-- Slide 2: Royal Banarasi Silk -->
-          <img src="https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?q=80&w=1600&auto=format&fit=crop"
-               alt="Banarasi Sarees" class="img img-2">
-          <!-- Slide 3: Celebration Ensemble -->
-          <img src="https://images.unsplash.com/photo-1594552072238-b8a33785b261?q=80&w=1600&auto=format&fit=crop"
-               alt="Anarkali Suits" class="img img-3">
+          <img src="assets/images/bridal-editorial-1.png"
+               alt="Bride in a traditional red bridal ensemble" class="img"
+               data-badge="The Bridal Edit" data-title="A Bridal Look Made Entirely Yours"
+               data-subtitle="Celebrate your most cherished moments with handcrafted couture, signature makeup, and thoughtful styling."
+               data-cta-text="Explore Collection" data-cta-link="product.html"
+               data-secondary-text="Discover Services" data-secondary-link="services.html">
+          <img src="assets/images/bridal-editorial-2.png"
+               alt="Bridal makeup artist applying the finishing touches" class="img"
+               data-badge="The Atelier Experience" data-title="Your Moment, Beautifully Remembered"
+               data-subtitle="From the first brushstroke to the final detail, our artists make your wedding-day look feel like you."
+               data-cta-text="Explore Services" data-cta-link="services.html"
+               data-secondary-text="Meet the Atelier" data-secondary-link="contact.html">
+          <img src="assets/images/bridal-editorial-3.png"
+               alt="Bride wearing an embroidered green and red bridal look" class="img"
+               data-badge="Heirloom Craft" data-title="Tradition Woven Into Every Detail"
+               data-subtitle="Discover rich colours, intricate embroidery, and timeless Indian craftsmanship for your celebration."
+               data-cta-text="Shop the Collection" data-cta-link="product.html?category=Sarees"
+               data-secondary-text="View Categories" data-secondary-link="Category.html">
+          <img src="assets/images/bridal-editorial-4.png"
+               alt="Close-up of bridal jewellery and makeup" class="img"
+               data-badge="Made for Your Milestones" data-title="A Little Extra Magic for Your Big Day"
+               data-subtitle="Find your perfect finishing touches with personal advice from our bridal styling team."
+               data-cta-text="Book a Consultation" data-cta-link="services.html"
+               data-secondary-text="Contact Us" data-secondary-link="contact.html">
         </div>
 
         <div class="hero-overlay-scrim"></div>
 
-        <div class="image-text">
+        <div class="image-text" aria-live="polite">
           <div class="hero-badge">
             <i class="fa-solid fa-crown" style="font-size:10px"></i> Haute Couture · Season 2026
           </div>
@@ -101,13 +112,22 @@
             Immerse yourself in artisanal luxury. Hand-embroidered bridal lehengas, pure mulberry silk sarees, and regal ceremonial ensembles curated for your most cherished milestones.
           </p>
           <div class="hero-btn-group">
-            <a href="product.html" class="btn-capsule-primary">
+            <a href="product.html" class="btn-capsule-primary hero-primary-link">
               <i class="fa-solid fa-sparkles"></i> Explore Collection
             </a>
-            <a href="Category.html" class="btn-capsule-outline">
+            <a href="Category.html" class="btn-capsule-outline hero-secondary-link">
               View Categories <i class="fa-solid fa-arrow-right"></i>
             </a>
           </div>
+        </div>
+        <div class="hero-carousel-controls" aria-label="Homepage slides">
+          <button type="button" class="hero-slide-arrow hero-slide-previous" aria-label="Previous slide">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          </button>
+          <div class="hero-slide-dots" role="group" aria-label="Choose a slide"></div>
+          <button type="button" class="hero-slide-arrow hero-slide-next" aria-label="Next slide">
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -227,11 +247,6 @@
     <div class="footer-2--div">
       <p class="footer-subheading">Collections</p>
       <ul>
-        <li><a href="product.html?category=Lehengas">Bridal Lehengas</a></li>
-        <li><a href="product.html?category=Sarees">Banarasi Sarees</a></li>
-        <li><a href="product.html?category=Suits">Anarkali & Sharara Suits</a></li>
-        <li><a href="product.html?category=Kurtis">Silk Festive Kurtis</a></li>
-        <li><a href="product.html?category=Accessories">Kundan & Polki Jewels</a></li>
       </ul>
     </div>
 
@@ -264,6 +279,7 @@
           <span class="productPrice"></span>
           <span class="productActualPrice"></span>
         </div>
+        <a class="productDetailLink" href="product.html" style="display:inline-block;margin:8px 0;color:var(--color-text-secondary);font-size:12px;">View product details</a>
         <div class="product-meta-row">
           <div class="pro_stocks">
             <span>Stock:</span>
@@ -284,7 +300,8 @@
 </template>
 
 <script src="assets/js/api.js"></script>
+<script src="assets/js/site-content.js?v=2"></script>
 <script src="assets/js/products.js"></script>
-<script src="assets/js/hero.js"></script>
+<script src="assets/js/hero.js?v=2"></script>
 </body>
 </html>

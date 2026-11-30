@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Prachi Beauty Shop</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin-body admin-locked">
+  <header class="admin-topbar">
+    <div class="admin-topbar-left">
+      <button type="button" id="sidebarToggle" class="icon-btn mobile-only" aria-label="Toggle navigation" aria-expanded="false" aria-controls="adminSidebar">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <a class="admin-brand" href="index.html">PRACHI <span>CMS &amp; Admin</span></a>
+    </div>
+    <div class="admin-topbar-right">
+      <a href="index.html" class="topbar-link" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Site</a>
+      <span id="adminIdentity" class="identity-pill">Checking access…</span>
+      <button type="button" id="topbarLogout" class="quiet-button"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+    </div>
+  </header>
+
+  <div class="admin-workspace">
+    <aside id="adminSidebar" class="admin-sidebar" aria-label="Admin sections">
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-section="overview"><i class="fa-solid fa-chart-pie"></i> <span>Overview</span></button>
+        <button type="button" class="nav-item" data-section="orders"><i class="fa-solid fa-receipt"></i> <span>Order Management</span></button>
+        <button type="button" class="nav-item" data-section="users" data-perm="manage_users"><i class="fa-solid fa-users-gear"></i> <span>Users &amp; Roles</span></button>
+        <button type="button" class="nav-item" data-section="media"><i class="fa-solid fa-photo-film"></i> <span>Media Library</span></button>
+        <button type="button" class="nav-item" data-section="products"><i class="fa-solid fa-bag-shopping"></i> <span>Products</span></button>
+        <button type="button" class="nav-item" data-section="services"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Manage Services</span></button>
+        <button type="button" class="nav-item" data-section="content"><i class="fa-solid fa-pen-to-square"></i> <span>Website Content</span></button>
+        <button type="button" class="nav-item" data-section="categories"><i class="fa-solid fa-tags"></i> <span>Collections &amp; Categories</span></button>
+        <button type="button" class="nav-item" data-section="settings" data-perm="manage_settings"><i class="fa-solid fa-sliders"></i> <span>Website Settings</span></button>
+        <button type="button" class="nav-item" data-section="logs" data-perm="view_logs"><i class="fa-solid fa-clock-rotate-left"></i> <span>Activity Logs</span></button>
+        <button type="button" class="nav-item" data-section="profile"><i class="fa-solid fa-user-shield"></i> <span>Profile &amp; Security</span></button>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <div id="adminStatus" class="admin-status" role="status" aria-live="polite"></div>
+      <div id="readonlyBanner" class="readonly-banner" hidden>
+        <i class="fa-solid fa-eye"></i> Read-Only Viewer Mode: You can inspect all authorized sections, but editing and publishing actions are disabled.
+      </div>
+
+      <!-- 1. OVERVIEW -->
+      <section id="sec-overview" class="admin-section">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Control Center</span>
+            <h1>Dashboard Overview</h1>
+          </div>
+          <button type="button" id="refreshOverview" class="secondary-button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+          <article class="stat-card"><span class="stat-label">Total Products</span><strong class="stat-value" id="statProducts">—</strong><span class="stat-sub" id="statProductsSub"></span></article>
+          <article class="stat-card"><span class="stat-label">Total Services</span><strong class="stat-value" id="statServices">—</strong><span class="stat-sub" id="statServicesSub"></span></article>
+          <article class="stat-card"><span class="stat-label">Media Files</span><strong class="stat-value" id="statMedia">—</strong><span class="stat-sub">Images, videos &amp; PDFs</span></article>
+          <article class="stat-card"><span class="stat-label">Registered Users</span><strong class="stat-value" id="statUsers">—</strong><span class="stat-sub" id="statCategoriesSub"></span></article>
+        </div>
+
+        <div class="admin-panel">
+          <div class="panel-heading">
+            <div><span class="section-eyebrow">Audit Trail</span><h2>Recent Administrative Activities</h2></div>
+          </div>
+          <div id="overviewLogs" class="activity-feed"><p class="form-hint">Loading recent activity…</p></div>
+        </div>
+      </section>
+
+      <section id="sec-orders" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Store operations</span>
+            <h1>Order Management</h1>
+          </div>
+          <button type="button" id="refreshOrdersBtn" class="secondary-button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+        <div class="admin-panel filter-bar">
+          <input type="search" id="orderSearch" placeholder="Search customer, phone, or order ID…">
+          <select id="orderStatusFilter" aria-label="Filter orders by status">
+            <option value="all">All Statuses</option>
+            <option value="placed">Placed</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="admin-panel">
+          <div tabindex="0" role="region" aria-labelledby="ordersTableCaption" class="table-wrapper">
+            <table>
+              <caption id="ordersTableCaption" class="visually-hidden">Customer orders and status</caption>
+              <thead>
+                <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Placed</th><th>Status</th><th>Update</th></tr>
+              </thead>
+              <tbody id="ordersTableBody"><tr><td colspan="7">Loading orders…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="form-hint">Showing up to the latest 100 matching orders.</p>
+        </div>
+      </section>
+
+      <!-- 2. USERS & PERMISSIONS -->
+      <section id="sec-users" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Role-Based Access Control</span>
+            <h1>User &amp; Permission Management</h1>
+          </div>
+          <button type="button" id="openInviteUserBtn" class="primary-button"><i class="fa-solid fa-user-plus"></i> Add / Invite User</button>
+        </div>
+
+        <div class="admin-panel">
+          <div tabindex="0" role="region" aria-labelledby="usersTableCaption" class="table-wrapper">
+            <table>
+              <caption id="usersTableCaption" class="visually-hidden">Registered users and role permissions</caption>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Last Login</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <tr><td colspan="5">Loading users…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MEDIA LIBRARY -->
+      <section id="sec-media" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Asset Manager</span>
+            <h1>Dynamic Media Library</h1>
+          </div>
+          <button type="button" id="openUploadMediaBtn" class="primary-button" data-requires-perm="manage_media"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Media</button>
+        </div>
+
+        <div class="admin-panel filter-bar">
+          <input type="search" id="mediaSearch" placeholder="Search media by title, tag, or alt text…">
+          <select id="mediaTypeFilter" aria-label="Filter by media type">
+            <option value="All">All Types</option>
+            <option value="image">Images</option>
+            <option value="video">Videos</option>
+            <option value="document">PDF / Documents</option>
+          </select>
+          <select id="mediaFolderFilter" aria-label="Filter by folder">
+            <option value="All">All Folders</option>
+          </select>
+        </div>
+
+        <div id="mediaGrid" class="media-grid"><p class="form-hint">Loading media…</p></div>
+      </section>
+
+      <!-- 4. PRODUCT MANAGEMENT -->
+      <section id="sec-products" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Catalog</span>
+            <h1>Product Management</h1>
+          </div>
+          <button type="button" id="openNewProductBtn" class="primary-button" data-requires-perm="manage_products"><i class="fa-solid fa-plus"></i> Add Product</button>
+        </div>
+
+        <div class="admin-panel filter-bar">
+          <input type="search" id="productSearch" placeholder="Search products by name or SKU…">
+          <select id="productStatusFilter" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+
+        <div class="admin-panel">
+          <div tabindex="0" role="region" aria-labelledby="productsTableCaption" class="table-wrapper">
+            <table>
+              <caption id="productsTableCaption" class="visually-hidden">Catalog products</caption>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>SKU / Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <tr><td colspan="6">Loading products…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MANAGE SERVICES -->
+      <section id="sec-services" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Atelier &amp; Salon</span>
+            <h1>Manage Services</h1>
+          </div>
+          <button type="button" id="openNewServiceBtn" class="primary-button" data-requires-perm="manage_services"><i class="fa-solid fa-plus"></i> Add Service</button>
+        </div>
+
+        <div class="admin-panel">
+          <div tabindex="0" role="region" aria-labelledby="servicesTableCaption" class="table-wrapper">
+            <table>
+              <caption id="servicesTableCaption" class="visually-hidden">Salon and atelier services</caption>
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Category</th>
+                  <th>Pricing / Quote</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="servicesTableBody">
+                <tr><td colspan="5">Loading services…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. WEBSITE CONTENT EDITOR -->
+      <section id="sec-content" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Live CMS</span>
+            <h1>Website Content Editor</h1>
+          </div>
+          <button type="button" id="saveAllContentBtn" class="primary-button" data-requires-perm="manage_content"><i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Content</button>
+        </div>
+
+        <div class="content-tabs" role="tablist" aria-label="Content sections">
+          <button type="button" role="tab" class="tab-btn" aria-selected="true" data-ctab="hero">Hero Banners</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-ctab="about">About Us</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-ctab="company">Company &amp; Contact</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-ctab="testimonials">Testimonials</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-ctab="announcements">News &amp; Announcements</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-ctab="galleries">Image Galleries</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-ctab="footer">Footer &amp; Socials</button>
+        </div>
+
+        <div id="ctab-hero" class="admin-panel ctab-panel">
+          <div class="panel-heading">
+            <div><h2>Homepage Hero Slides</h2><p class="form-hint">Customize main hero banners, headlines, and call-to-action buttons.</p></div>
+            <button type="button" id="addHeroSlideBtn" class="secondary-button" data-requires-perm="manage_content"><i class="fa-solid fa-plus"></i> Add Slide</button>
+          </div>
+          <div id="heroSlidesEditor" class="stack-list"></div>
+        </div>
+
+        <div id="ctab-about" class="admin-panel ctab-panel" hidden>
+          <h2>About Us / Bridal Salon Section</h2>
+          <div class="form-grid">
+            <label>Eyebrow Label <input type="text" id="aboutEyebrow"></label>
+            <label>Main Heading <input type="text" id="aboutHeading"></label>
+            <label class="full-span">Description <textarea id="aboutDescription" rows="4"></textarea></label>
+            <label>Section Image URL
+              <div class="input-with-btn">
+                <input type="url" id="aboutImageUrl">
+                <button type="button" class="secondary-button media-pick-btn" data-target="aboutImageUrl">Choose Media</button>
+              </div>
+            </label>
+            <label>Button Text <input type="text" id="aboutCtaText"></label>
+            <label>Button Link <input type="text" id="aboutCtaLink"></label>
+            <label class="full-span">Key Highlights (one per line) <textarea id="aboutHighlights" rows="3"></textarea></label>
+          </div>
+        </div>
+
+        <div id="ctab-company" class="admin-panel ctab-panel" hidden>
+          <h2>Company &amp; Contact Information</h2>
+          <div class="form-grid">
+            <label>Company Name <input type="text" id="compName"></label>
+            <label>Phone / WhatsApp <input type="text" id="compPhone"></label>
+            <label>Contact Email <input type="email" id="compEmail"></label>
+            <label>Operating Hours <input type="text" id="compHours"></label>
+            <label class="full-span">Full Address <input type="text" id="compAddress"></label>
+            <label class="full-span">Google Maps Embed URL <input type="url" id="compMapUrl"></label>
+          </div>
+        </div>
+
+        <div id="ctab-testimonials" class="admin-panel ctab-panel" hidden>
+          <div class="panel-heading">
+            <div><h2>Client Testimonials</h2></div>
+            <button type="button" id="addTestimonialBtn" class="secondary-button" data-requires-perm="manage_content"><i class="fa-solid fa-plus"></i> Add Testimonial</button>
+          </div>
+          <div id="testimonialsEditor" class="stack-list"></div>
+        </div>
+
+        <div id="ctab-announcements" class="admin-panel ctab-panel" hidden>
+          <div class="panel-heading">
+            <div><h2>News &amp; Announcements</h2></div>
+            <button type="button" id="addAnnouncementBtn" class="secondary-button" data-requires-perm="manage_content"><i class="fa-solid fa-plus"></i> Add Announcement</button>
+          </div>
+          <div id="announcementsEditor" class="stack-list"></div>
+        </div>
+
+        <div id="ctab-galleries" class="admin-panel ctab-panel" hidden>
+          <div class="panel-heading">
+            <div><h2>Image Galleries</h2></div>
+            <button type="button" id="addGalleryBtn" class="secondary-button" data-requires-perm="manage_content"><i class="fa-solid fa-plus"></i> Add Gallery Image</button>
+          </div>
+          <div id="galleriesEditor" class="stack-list"></div>
+        </div>
+
+        <div id="ctab-footer" class="admin-panel ctab-panel" hidden>
+          <h2>Footer &amp; Social Media Links</h2>
+          <div class="form-grid">
+            <label class="full-span">Footer Description <textarea id="footerDesc" rows="3"></textarea></label>
+            <label class="full-span">Copyright Text <input type="text" id="footerCopyright"></label>
+          </div>
+          <div class="panel-heading" style="margin-top:18px;">
+            <h3>Social Media Links</h3>
+            <button type="button" id="addSocialBtn" class="secondary-button" data-requires-perm="manage_content"><i class="fa-solid fa-plus"></i> Add Social Link</button>
+          </div>
+          <div id="socialLinksEditor" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- 7. MANAGE COLLECTIONS & CATEGORIES -->
+      <section id="sec-categories" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Navigation &amp; Taxonomy</span>
+            <h1>Manage Collections</h1>
+          </div>
+          <button type="button" id="openNewCategoryBtn" class="primary-button" data-requires-perm="manage_categories"><i class="fa-solid fa-plus"></i> Add New Collection</button>
+        </div>
+
+        <div class="admin-panel filter-bar">
+          <select id="catTypeFilter" aria-label="Filter collections by type">
+            <option value="all">All Types</option>
+            <option value="collection">Collections</option>
+            <option value="product">Product Categories</option>
+            <option value="service">Service Categories</option>
+          </select>
+          <span class="form-hint">Drag rows by the handle or use Up/Down arrows to reorder navigation items.</span>
+          <div id="reorderAnnouncement" class="visually-hidden" aria-live="polite"></div>
+        </div>
+
+        <div class="admin-panel">
+          <div tabindex="0" role="region" aria-labelledby="categoriesTableCaption" class="table-wrapper">
+            <table>
+              <caption id="categoriesTableCaption" class="visually-hidden">Collections and categories</caption>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Collection / Category</th>
+                  <th>Type &amp; Parent</th>
+                  <th>Nav / Featured</th>
+                  <th>Visibility</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTableBody">
+                <tr><td colspan="6">Loading collections…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. WEBSITE SETTINGS -->
+      <section id="sec-settings" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Global Configuration</span>
+            <h1>Website Settings</h1>
+          </div>
+          <button type="button" id="saveSettingsBtn" class="primary-button" data-requires-perm="manage_settings"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+        </div>
+
+        <div class="admin-panel">
+          <h2>Branding &amp; Header</h2>
+          <div class="form-grid">
+            <label>Site Name <input type="text" id="setSiteName"></label>
+            <label>Tagline <input type="text" id="setTagline"></label>
+            <label class="full-span">Logo URL
+              <div class="input-with-btn">
+                <input type="url" id="setLogoUrl">
+                <button type="button" class="secondary-button media-pick-btn" data-target="setLogoUrl">Choose Media</button>
+              </div>
+            </label>
+            <label class="full-span">Top Announcement Bar Text <input type="text" id="setAnnouncementText"></label>
+            <label class="checkbox-inline"><input type="checkbox" id="setAnnouncementEnabled"> Show Top Announcement Bar</label>
+          </div>
+        </div>
+
+        <div class="admin-panel">
+          <h2>Store &amp; Access Preferences</h2>
+          <div class="form-grid">
+            <label>Currency Symbol <input type="text" id="setCurrency" maxlength="5"></label>
+            <label>Admin Contact Email <input type="email" id="setContactEmail"></label>
+            <label class="checkbox-inline"><input type="checkbox" id="setAllowSignup"> Allow New Customer Signups</label>
+            <label class="checkbox-inline"><input type="checkbox" id="setMaintenanceMode"> Enable Maintenance Banner</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. ACTIVITY LOGS -->
+      <section id="sec-logs" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Security &amp; Audit</span>
+            <h1>Activity Logs</h1>
+          </div>
+          <button type="button" id="refreshLogsBtn" class="secondary-button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+
+        <div class="admin-panel filter-bar">
+          <input type="search" id="logSearch" placeholder="Search logs by user, action, or details…">
+          <select id="logEntityFilter" aria-label="Filter by entity type">
+            <option value="all">All Entities</option>
+            <option value="auth">Authentication</option>
+            <option value="user">Users</option>
+            <option value="media">Media</option>
+            <option value="product">Products</option>
+            <option value="service">Services</option>
+            <option value="content">Content</option>
+            <option value="category">Categories</option>
+            <option value="settings">Settings</option>
+          </select>
+        </div>
+
+        <div class="admin-panel">
+          <div tabindex="0" role="region" aria-labelledby="logsTableCaption" class="table-wrapper">
+            <table>
+              <caption id="logsTableCaption" class="visually-hidden">Administrative activity logs</caption>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody">
+                <tr><td colspan="5">Loading logs…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. PROFILE & SECURITY -->
+      <section id="sec-profile" class="admin-section" hidden>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Account</span>
+            <h1>Profile &amp; Security Settings</h1>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <form id="profileForm" class="admin-panel">
+            <h2>My Profile &amp; Permissions</h2>
+            <p class="form-hint" id="profileRoleSummary"></p>
+            <div id="profilePermsBadges" class="badges-wrap"></div>
+            <label>Full Name <input type="text" id="profName" required autocomplete="name"></label>
+            <label>Phone Number <input type="tel" id="profPhone" autocomplete="tel"></label>
+            <button type="submit" class="primary-button">Update Profile</button>
+          </form>
+
+          <form id="passwordForm" class="admin-panel">
+            <h2>Change Password</h2>
+            <label>Current Password
+              <input type="password" id="currPassword" required autocomplete="current-password">
+            </label>
+            <label>New Password (min 6 chars)
+              <input type="password" id="newPassword" required minlength="6" autocomplete="new-password">
+            </label>
+            <button type="submit" class="primary-button">Change Password</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======= MODALS (NATIVE DIALOGS) ======= -->
+  <!-- Confirm Dialog -->
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <h1 id="confirmTitle">Confirm Action</h1>
+    <p id="confirmMessage">Are you sure?</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="quiet-button" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="danger-button" id="confirmProceedBtn">Confirm</button>
+    </form>
+  </dialog>
+
+  <!-- Invite / Create User Dialog -->
+  <dialog id="userDialog" aria-labelledby="userDialogTitle">
+    <div class="dialog-header">
+      <h1 id="userDialogTitle">Add / Invite User</h1>
+      <button type="button" class="icon-btn dialog-close" data-close="userDialog" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="userCreateForm" class="dialog-form">
+      <label>Full Name * <input type="text" id="newUserName" required minlength="2"></label>
+      <label>Email Address * <input type="email" id="newUserEmail" required></label>
+      <label>Temporary Password * <input type="password" id="newUserPassword" required minlength="6"></label>
+      <label>Role
+        <select id="newUserRole">
+          <option value="admin">Admin</option>
+          <option value="content_manager">Content Manager</option>
+          <option value="viewer">Viewer (Read-Only)</option>
+          <option value="user">Customer</option>
+        </select>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" data-close="userDialog">Cancel</button>
+        <button type="submit" class="primary-button">Create Account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Granular Permissions Dialog -->
+  <dialog id="permsDialog" aria-labelledby="permsDialogTitle">
+    <div class="dialog-header">
+      <h1 id="permsDialogTitle">Manage User Permissions</h1>
+      <button type="button" class="icon-btn dialog-close" data-close="permsDialog" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="permsForm" class="dialog-form">
+      <p id="permsUserLabel" class="form-hint"></p>
+      <div id="permsCheckboxes" class="perms-grid"></div>
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" data-close="permsDialog">Cancel</button>
+        <button type="submit" class="primary-button">Save Permissions</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Upload / Edit Media Dialog -->
+  <dialog id="mediaDialog" aria-labelledby="mediaDialogTitle">
+    <div class="dialog-header">
+      <h1 id="mediaDialogTitle">Upload Media</h1>
+      <button type="button" class="icon-btn dialog-close" data-close="mediaDialog" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="mediaForm" class="dialog-form">
+      <div id="mediaFileWrap">
+        <label>Select File (JPG, PNG, WEBP, SVG, MP4, PDF — max 15 MB)
+          <input type="file" id="mediaFileInput" accept=".jpg,.jpeg,.png,.webp,.svg,.gif,.mp4,.pdf">
+        </label>
+        <label>Or Paste Direct Media URL
+          <input type="url" id="mediaExternalUrl" placeholder="https://...">
+        </label>
+      </div>
+      <div id="mediaPreviewBox" class="media-preview-box" hidden></div>
+      <div class="form-grid">
+        <label>Title * <input type="text" id="mediaTitle" required></label>
+        <label>Folder <input type="text" id="mediaFolder" value="General" placeholder="e.g. Banners, Products, Brochures"></label>
+        <label>Category <input type="text" id="mediaCategory" value="Uncategorized"></label>
+        <label>Alt Text <input type="text" id="mediaAltText" placeholder="Accessible description"></label>
+        <label class="full-span">Tags (comma separated) <input type="text" id="mediaTags" placeholder="bridal, banner, 2026"></label>
+        <label class="full-span">Description <textarea id="mediaDescription" rows="2"></textarea></label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" data-close="mediaDialog">Cancel</button>
+        <button type="submit" class="primary-button" id="saveMediaBtn">Upload &amp; Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Media Picker Dialog (for selecting media into products/services/content) -->
+  <dialog id="mediaPickerDialog" aria-labelledby="mediaPickerTitle" class="wide-dialog">
+    <div class="dialog-header">
+      <h1 id="mediaPickerTitle">Select from Media Library</h1>
+      <button type="button" class="icon-btn dialog-close" data-close="mediaPickerDialog" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="mediaPickerGrid" class="media-picker-grid"></div>
+  </dialog>
+
+  <!-- Product / Service Editor Dialog -->
+  <dialog id="itemDialog" aria-labelledby="itemDialogTitle" class="wide-dialog">
+    <div class="dialog-header">
+      <h1 id="itemDialogTitle">Add Product</h1>
+      <button type="button" class="icon-btn dialog-close" data-close="itemDialog" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="itemForm" class="dialog-form">
+      <input type="hidden" id="itemTypeInput" value="product">
+      <div class="form-grid">
+        <label>Name * <input type="text" id="itemName" required maxlength="120"></label>
+        <label>Unique ID / SKU <input type="text" id="itemSku" placeholder="e.g. PRC-LEH-009"></label>
+        <label>Collection / Category *
+          <select id="itemCategorySelect" required></select>
+        </label>
+        <label>Subcategory
+          <select id="itemSubcategorySelect">
+            <option value="">None</option>
+          </select>
+        </label>
+        <label>Price (₹) <input type="number" id="itemPrice" min="0" step="0.01" value="0"></label>
+        <label id="itemOrigPriceWrap">Original Price (₹) <input type="number" id="itemOriginalPrice" min="0" step="0.01" value="0"></label>
+        <label id="itemStockWrap">Stock Quantity <input type="number" id="itemStock" min="0" step="1" value="10"></label>
+        <label id="itemPricingLabelWrap">Pricing / Quote Label <input type="text" id="itemPricingLabel" placeholder="e.g. Request a Quote"></label>
+        <label id="itemBookingLinkWrap">Booking / Enquiry Link <input type="text" id="itemBookingLink" placeholder="contact.html or https://..."></label>
+        <label id="itemDisplayOrderWrap">Display Position <input type="number" id="itemDisplayOrder" step="1" value="0"></label>
+        <label>Status
+          <select id="itemStatus">
+            <option value="published">Published (Live)</option>
+            <option value="draft">Draft (Hidden)</option>
+            <option value="archived">Archived</option>
+          </select>
+        </label>
+        <label>Tags (comma separated) <input type="text" id="itemTags" placeholder="bridal, silk, festive"></label>
+        <label id="itemFeaturedWrap">Featured Product
+          <select id="itemFeatured">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+        <label class="full-span">Description * <textarea id="itemDescription" rows="3" required></textarea></label>
+        <label class="full-span">Primary Image URL
+          <div class="input-with-btn">
+            <input type="text" id="itemImageUrl" placeholder="https://... or /uploads/...">
+            <button type="button" class="secondary-button media-pick-btn" data-target="itemImageUrl">Choose Media</button>
+          </div>
+        </label>
+        <label class="full-span">Additional Image URLs (one per line)
+          <textarea id="itemImages" rows="2" placeholder="https://..."></textarea>
+          <button type="button" class="secondary-button media-pick-btn" data-target="itemImages">Add from Media Library</button>
+        </label>
+        <label>Video URL
+          <div class="input-with-btn">
+            <input type="text" id="itemVideoUrl" placeholder="Optional video URL">
+            <button type="button" class="secondary-button media-pick-btn" data-target="itemVideoUrl">Pick</button>
+          </div>
+        </label>
+        <label>Brochure PDF URL
+          <div class="input-with-btn">
+            <input type="text" id="itemBrochureUrl" placeholder="Optional PDF URL">
+            <button type="button" class="secondary-button media-pick-btn" data-target="itemBrochureUrl">Pick</button>
+          </div>
+        </label>
+        <label class="full-span">Key Features (one per line)
+          <textarea id="itemFeatures" rows="2" placeholder="Pure zari embroidery&#10;Custom blouse tailoring"></textarea>
+        </label>
+        <label id="itemSizesWrap">Available Sizes (comma separated)
+          <input type="text" id="itemSizes" placeholder="S, M, L, XL">
+        </label>
+        <label id="itemColorsWrap">Available Colours (comma separated)
+          <input type="text" id="itemColors" placeholder="Rose, Gold, Maroon">
+        </label>
+        <label class="full-span">Specifications / Technical Details (Key: Value per line)
+          <textarea id="itemSpecs" rows="2" placeholder="Fabric: Mulberry Silk&#10;Care: Dry Clean Only"></textarea>
+        </label>
+        <label class="full-span">Custom Fields (Key: Value per line)
+          <textarea id="itemCustomFields" rows="2" placeholder="Delivery Time: 7-10 Days"></textarea>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" data-close="itemDialog">Cancel</button>
+        <button type="submit" class="primary-button" id="saveItemBtn">Save Listing</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Collection / Category Dialog -->
+  <dialog id="categoryDialog" aria-labelledby="categoryDialogTitle" class="wide-dialog">
+    <div class="dialog-header">
+      <h1 id="categoryDialogTitle">Add New Collection</h1>
+      <button type="button" class="icon-btn dialog-close" data-close="categoryDialog" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="categoryForm" class="dialog-form">
+      <div class="form-grid">
+        <label>Collection / Category Name * <input type="text" id="catName" required placeholder="e.g. Designer Blouses"></label>
+        <label>Collection URL / Slug <input type="text" id="catSlug" placeholder="auto-generated-from-name"></label>
+        <label>Collection Type
+          <select id="catType">
+            <option value="collection">Collection (Shown in Shop &amp; Nav)</option>
+            <option value="product">Product Category</option>
+            <option value="service">Service Category</option>
+            <option value="media">Media Category</option>
+          </select>
+        </label>
+        <label>Parent Category (Optional — creates Dropdown Subcategory)
+          <select id="catParent">
+            <option value="">None (Top-Level Navigation Item)</option>
+          </select>
+        </label>
+        <label>Display Order / Position <input type="number" id="catOrder" step="1" value="0"></label>
+        <label>Visibility
+          <select id="catVisibility">
+            <option value="published">Published (Live)</option>
+            <option value="draft">Draft (Not Live)</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </label>
+        <label>Featured Collection
+          <select id="catFeatured">
+            <option value="false">No</option>
+            <option value="true">Yes (Featured)</option>
+          </select>
+        </label>
+        <label>Custom Link Override (Optional) <input type="text" id="catCustomUrl" placeholder="Leave blank for standard collection page"></label>
+        <label class="full-span">Collection Description <textarea id="catDesc" rows="2"></textarea></label>
+        <label>Collection Banner Image URL
+          <div class="input-with-btn">
+            <input type="text" id="catBannerUrl" placeholder="https://... or /uploads/...">
+            <button type="button" class="secondary-button media-pick-btn" data-target="catBannerUrl">Pick</button>
+          </div>
+        </label>
+        <label>Collection Thumbnail Image URL
+          <div class="input-with-btn">
+            <input type="text" id="catImageUrl" placeholder="https://... or /uploads/...">
+            <button type="button" class="secondary-button media-pick-btn" data-target="catImageUrl">Pick</button>
+          </div>
+        </label>
+        <label>SEO Title (Optional) <input type="text" id="catSeoTitle"></label>
+        <label>Tags (comma separated) <input type="text" id="catTags" placeholder="bridal, couture, custom"></label>
+        <label class="full-span">SEO Description (Optional) <textarea id="catSeoDesc" rows="2"></textarea></label>
+        <label class="checkbox-inline full-span"><input type="checkbox" id="catShowInNav" checked> Show in Website Navigation Bar</label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" data-close="categoryDialog">Cancel</button>
+        <button type="submit" class="primary-button">Save Collection</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Reassign Products Before Deleting Category Dialog -->
+  <dialog id="reassignDialog" aria-labelledby="reassignTitle">
+    <div class="dialog-header">
+      <h1 id="reassignTitle">Reassign Products Before Deleting</h1>
+      <button type="button" class="icon-btn dialog-close" data-close="reassignDialog" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="reassignForm" class="dialog-form">
+      <p id="reassignMessage" class="form-hint"></p>
+      <label>Move all assigned products to:
+        <select id="reassignTargetSelect" required></select>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" data-close="reassignDialog" autofocus>Cancel</button>
+        <button type="submit" class="danger-button">Reassign &amp; Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

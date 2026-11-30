@@ -17,13 +17,18 @@ prachi-beauty-shop/
 │   │
 │   ├── models/
 │   │   ├── User.js             ← User schema (name, email, password)
-│   │   ├── Product.js          ← Product schema (name, price, stock...)
+│   │   ├── Product.js          ← Product catalog details
+│   │   ├── Service.js          ← Separate service listings
+│   │   ├── Category.js         ← Dynamic collections, categories and navigation
+│   │   ├── Media.js            ← Uploaded media library
 │   │   ├── Cart.js             ← Cart schema (per-user items)
 │   │   └── Order.js            ← Order schema (placed orders)
 │   │
 │   ├── routes/
 │   │   ├── auth.js             ← /api/auth/signup, login, logout, me
 │   │   ├── products.js         ← /api/products (get all, filter, search)
+│   │   ├── admin.js            ← Admin-only CMS, catalog, orders and media APIs
+│   │   ├── content.js          ← Public dynamic website content and navigation
 │   │   ├── cart.js             ← /api/cart (add, update, remove, clear)
 │   │   └── orders.js           ← /api/orders (place, history)
 │   │
@@ -33,6 +38,9 @@ prachi-beauty-shop/
 └── frontend/                   ← Plain HTML + CSS + JS
     ├── index.html              ← Home page
     ├── product.html            ← Products with search & filter
+    ├── product-detail.html     ← Dynamic product details and image gallery
+    ├── services.html           ← Dynamic service listings
+    ├── admin.html              ← Protected content management dashboard
     ├── addTocard.html          ← Cart + Checkout
     ├── orders.html             ← Order history
     ├── Category.html           ← Category browser
@@ -82,8 +90,16 @@ Open `.env` and fill in your values:
 PORT=5000
 MONGO_URI=mongodb+srv://yourUser:yourPassword@cluster0.mongodb.net/prachiBeautyShop
 JWT_SECRET=any_long_random_string_here
+ADMIN_EMAIL=the-email-used-to-sign-up
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 FRONTEND_URL=http://127.0.0.1:5500
 ```
+
+For Atlas, copy the URI from **Connect → Drivers**. Do not add a port to an
+`mongodb+srv://` URI, and URL-encode special characters in the username or password.
+Keep `.env` private; never commit database or Cloudinary credentials.
 
 ### Step 4 — Install backend packages
 ```bash
@@ -109,6 +125,28 @@ Open `frontend/index.html` with **Live Server** (VS Code extension) or any local
 > ⚠️ Do NOT open HTML files by double-clicking — use a local server so that
 > the CORS settings work correctly. In VS Code, right-click `index.html` → "Open with Live Server".
 
+### Step 7 — Enable the store administrator
+1. Sign up in the website with the email you put in `ADMIN_EMAIL`.
+2. In the backend terminal, run:
+   ```bash
+   npm run admin:grant
+   ```
+3. Sign out and sign back in. Open `frontend/admin.html` or use the **Manage** link.
+4. In the admin page, manage collections, products, services, navigation, media,
+   website content, orders, and your profile. Admin access is granted only through
+   the backend command; public signup always creates customer accounts.
+
+If a different Super Admin already exists, the normal command stops without
+changing accounts. Only when you intentionally want to transfer access, run
+`npm run admin:grant -- --transfer`. This grants Super Admin to `ADMIN_EMAIL`
+and demotes all other Super Admin accounts to regular customer accounts.
+
+Image uploads require a Cloudinary account and the three Cloudinary settings above.
+The API secret stays on the backend; the browser receives only a signed upload
+request. Local disk uploads are development-only because Render's filesystem is
+ephemeral unless a persistent disk is configured. For deployment, set the same
+Cloudinary values in the backend environment settings.
+
 ---
 
 ## 🔌 API Endpoints
@@ -131,7 +169,39 @@ Open `frontend/index.html` with **Live Server** (VS Code extension) or any local
 | GET    | /api/products?sort=price_low | Sort results                      |
 | GET    | /api/products/categories  | Get list of all categories           |
 | GET    | /api/products/:id         | Get single product                   |
-| POST   | /api/products             | Add new product (admin)              |
+| GET    | /api/products?type=service | Get public services |
+
+### Store management (configured Super Admin only)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET/POST | /api/admin/items | List or add products and services |
+| PUT/DELETE | /api/admin/items/:id | Update or archive a listing |
+| POST | /api/admin/items/:id/duplicate | Duplicate a product or service |
+| GET/POST/PUT/DELETE | /api/admin/categories | Manage collections and categories |
+| PATCH | /api/admin/categories/reorder | Change navigation order |
+| GET/POST/PUT/DELETE | /api/admin/media | Manage media library |
+| GET | /api/admin/upload-signature | Get a signed Cloudinary upload |
+| GET/PATCH | /api/admin/orders | List orders / update order status |
+| GET/PUT | /api/admin/content | Manage public website content |
+| GET | /api/admin/users | User administration |
+
+Admin create/update/delete endpoints require a valid Bearer token and the
+configured `super_admin` role. Public signup always creates customer accounts.
+
+## Database & data preservation
+
+The CMS uses MongoDB collections: `categories` stores collections/categories
+and navigation settings, `products` stores products, `services` stores services,
+`media` stores media metadata, `sitecontents` stores editable site content, and
+`users` stores account roles. Existing service documents in `products` are
+migrated to `services` on backend startup while retaining their IDs and fields.
+The first backend startup after the homepage showcase update adds four supplied
+bridal-photo slides, three sample sarees, and three sample services only once;
+these listings can then be edited or removed in the admin dashboard.
+Product documents include category references, SKU, multiple image URLs,
+specifications, sizes, colours, availability, and featured status. Existing
+orders and customer accounts are retained; no destructive database reset is
+required.
 
 ### Cart (requires login)
 | Method | Endpoint              | Description            |
@@ -204,6 +274,8 @@ app.use(cors({
 - ✅ User login with JWT authentication
 - ✅ Protected routes (cart, orders require login)
 - ✅ Products loaded from MongoDB database
+- ✅ Admin dashboard to manage product and service listings
+- ✅ Signed Cloudinary image uploads and server-enforced Super Admin access
 - ✅ Search and filter products by category, price, rating
 - ✅ Cart stored in database (persists across sessions)
 - ✅ Add to cart, update quantity, remove items

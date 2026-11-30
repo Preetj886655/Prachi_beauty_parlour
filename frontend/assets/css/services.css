@@ -1,0 +1,133 @@
+.service-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.service-brand {
+  color: var(--color-text-primary);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-decoration: none;
+}
+
+.service-brand span {
+  display: block;
+  margin-top: 3px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+.service-nav nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.service-nav nav a,
+.services-footer a {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.service-nav nav a.active {
+  color: #98751b;
+  font-weight: 700;
+}
+
+.services-main {
+  min-height: 65vh;
+  padding-top: 60px;
+  padding-bottom: 80px;
+}
+
+.services-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.services-status {
+  margin: 24px 0;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.service-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.service-card img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  background: var(--color-surface-subtle);
+}
+
+.service-card-content {
+  padding: 20px;
+}
+
+.service-card-content .service-category {
+  color: #98751b;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.service-card-content h2 {
+  margin: 8px 0;
+  font-size: 20px;
+}
+
+.service-card-content p {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.service-card-content .service-price {
+  margin: 16px 0;
+  color: var(--color-text-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.service-card-content a {
+  display: inline-block;
+  padding: 11px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-cta-dark);
+  color: white;
+  text-decoration: none;
+}
+
+.services-footer {
+  padding: 28px 0;
+  background: var(--color-surface-subtle);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .service-nav {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .services-main {
+    padding-top: 36px;
+  }
+}
