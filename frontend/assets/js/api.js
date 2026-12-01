@@ -11,7 +11,7 @@ const isLocal = window.location.hostname === 'localhost'
 
 const API_BASE = isLocal
   ? `http://${window.location.hostname}:5000/api`
-  : 'https://ecom-websites-backend.onrender.com/api';
+  : 'https://prachi-beauty-parlour.onrender.com/api';
 
 function resolveMediaUrl(url) {
   if (!url) return '';
@@ -56,7 +56,7 @@ async function apiRequest(endpoint, options = {}) {
       ...options,
       headers
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (response.status === 401) {
       clearAuth();

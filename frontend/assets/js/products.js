@@ -216,11 +216,14 @@ async function loadProducts(params = {}) {
     window._allLoadedProducts = res.data.products || [];
     renderProducts(window._allLoadedProducts);
   } else {
+    const hint = isLocal
+      ? 'Please ensure backend is running at http://localhost:5000'
+      : (res.data?.message || 'Backend may be starting up — please wait 30 seconds and refresh.');
     container.innerHTML = `
       <div style="text-align:center;padding:54px;color:var(--color-badge-sale);grid-column:1/-1">
         <i class="fa-solid fa-triangle-exclamation" style="font-size:32px;display:block;margin-bottom:12px"></i>
         <p style="font-weight:700">Could not connect to boutique server</p>
-        <p style="font-size:13px;color:var(--color-text-secondary);margin-top:4px">Please ensure backend is running at http://localhost:5000</p>
+        <p style="font-size:13px;color:var(--color-text-secondary);margin-top:4px">${hint}</p>
       </div>`;
   }
 }

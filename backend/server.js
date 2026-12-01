@@ -10,15 +10,22 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 const app = express();
 
 // ---- CORS — ALLOW FRONTEND TO CALL THIS BACKEND ----
+const envFrontendUrls = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(u => u.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(cors({
   origin: [
     'http://localhost:5500',
     'http://127.0.0.1:5500',
     'http://localhost:3000',
+    'https://prachi-beauty-parlour.vercel.app',
+    /^https:\/\/prachi-beauty-parlour(-[a-z0-9-]+)?\.vercel\.app$/,
     'https://ecom-websites-preet.onrender.com',
-    process.env.FRONTEND_URL,
+    ...envFrontendUrls,
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
-  ].filter(Boolean),
+  ],
   credentials: true
 }));
 
@@ -248,7 +255,7 @@ app.get('/', (req, res) => {
   res.json({
     message: '🌸 Prachi Beauty Shop API is running!',
     status: 'ok',
-    frontend: 'https://ecom-websites-preet.onrender.com',
+    frontend: 'https://prachi-beauty-parlour.vercel.app',
     endpoints: {
       auth:     '/api/auth',
       products: '/api/products',
@@ -275,7 +282,7 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`\n🚀 Server running at http://localhost:${PORT}`);
-  console.log(`🌐 Frontend allowed: https://ecom-websites-preet.onrender.com\n`);
+  console.log(`🌐 Frontend allowed: https://prachi-beauty-parlour.vercel.app\n`);
 });
 
 // ---- SEED SAMPLE PRODUCTS (only if DB empty) ----
